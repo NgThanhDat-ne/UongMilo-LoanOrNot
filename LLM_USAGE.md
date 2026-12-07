@@ -52,3 +52,13 @@
 | Phân phối lệch mạnh | Có thể bị ảnh hưởng | Thường ít bị ảnh hưởng hơn |
 
 - **How you use the answer:** Used the explanation to interpret both heatmaps in Section 5.1 of the exploration notebook. The difference between the Pearson and Spearman coefficients for `CreateJob` and `RetainedJob` prompted a sensitivity check on the loans with unusually high counts in both columns.
+
+## 24127024 - Trần Huỳnh Mạnh Đạt
+
+### Usage 1 - Implement and evaluate Q5 and Q6
+
+- **Tool and platform** — OpenAI Codex (GPT-6), IDE workspace.
+- **Access time** — December 4, 2026, 02:00 ICT.
+- **Prompt** — “hãy đọc toàn bộ thư mục này và xác định các công việc cần phải làm đối với phần việc của tôi à viết chương trình giải được câu hỏi q5 và q6”
+- **Purpose** — Identify the assigned questions, implement their notebooks, and check the answers on the project dataset.
+- **AI contribution** — Codex generated the two notebooks and their shared parsing functions, ran the analyses, and summarized the outputs in the README.

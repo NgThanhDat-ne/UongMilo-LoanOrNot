@@ -31,8 +31,8 @@
 | Q2 modeling | Estimate gross principal charged off within 36 months of approval using approval-time information, compare against a simple baseline with a time-based split and sufficient follow-up, and examine prediction errors by loan group. | Duy Nhất | [`03_ml_question_1.ipynb`](notebooks/03_ml_question_1.ipynb) | To do |
 | Q3 analysis | Compare charge-off rates of franchise and independent loans for new and existing businesses, controlling for approval period, loan size and industry. | Thành Đạt | [`02_analysis_2.ipynb`](notebooks/02_analysis_2.ipynb) | To do |
 | Q4 modeling | Build and compare models that predict whether a franchise loan will be charged off, with and without the brand's past default record, using a time-based split. | Thành Đạt | [`03_ml_question_2.ipynb`](notebooks/03_ml_question_2.ipynb) | To do |
-| Q5 analysis | Compare the SBA guarantee share (`SBA_Appv / GrAppv`) between new and established businesses within the same approval fiscal year and loan-size band, reporting group sizes and differences. | Mạnh Đạt | [`02_analysis_3.ipynb`](notebooks/02_analysis_3.ipynb) | To do |
-| Q6 modeling | Predict days from approval to recorded disbursement using approval-time information, compare against a simple baseline on later approval years, and examine prediction errors by loan group. | Mạnh Đạt | [`03_ml_question_3.ipynb`](notebooks/03_ml_question_3.ipynb) | To do |
+| Q5 analysis | Compare the SBA guarantee share (`SBA_Appv / GrAppv`) between new and established businesses within the same approval fiscal year and loan-size band, reporting group sizes and differences. | Mạnh Đạt | [`02_analysis_3.ipynb`](notebooks/02_analysis_3.ipynb) | Implemented and run |
+| Q6 modeling | Predict days from approval to recorded disbursement using approval-time information, compare against a simple baseline on later approval years, and examine prediction errors by loan group. | Mạnh Đạt | [`03_ml_question_3.ipynb`](notebooks/03_ml_question_3.ipynb) | Implemented and run |
 | Documentation and review | Summarize findings and review project deliverables. | Whole team | Completed README and final notebooks | To do |
 
 ## Dataset Description
@@ -105,6 +105,8 @@ For Q5 and Q6, we inspected the relevant source cells of four public SBA noteboo
 | Q1 | TBD | Pending analysis | TBD: figure, table, or metric | [Analysis](notebooks/02_analysis.ipynb) |
 | Q2 | TBD | Pending analysis | TBD: figure, table, or metric | [Analysis](notebooks/02_analysis.ipynb) |
 | Q3 | TBD | Pending analysis | TBD: evaluation metrics and baseline comparison | [Machine learning](notebooks/03_ml_question.ipynb) |
+| Q5 | How does the SBA guarantee share differ by business type within fiscal year and loan size? | Weighted mean guarantee shares were 73.53% for new businesses and 69.87% for established businesses, a gap of +3.66 percentage points. New businesses had a higher mean in 126 of 197 comparable strata. | 897,959 loans in strata containing both types. Each stratum is weighted by its combined loan count. The analysis groups the 18 records labeled `1976A` with fiscal year 1976. | [Q5 analysis](notebooks/02_analysis_3.ipynb) |
+| Q6 | How accurately can approval-time information predict days to recorded disbursement? | On 32,670 approvals in 2010–2014, model MAE was 45.25 days versus 63.75 for the training-median baseline. | By size, approvals above $1 million had the largest MAE (53.81 days, 1,851 loans). By two-digit industry prefix, NAICS 49 had the largest MAE among groups with at least 100 loans (55.83 days, 108 loans). | [Q6 evaluation](notebooks/03_ml_question_3.ipynb) |
 
 ## How to Run the Project
 
@@ -145,17 +147,12 @@ python -m ipykernel install --user --name p4ds-finalproject --display-name "Pyth
 
 ### 4. Run the Notebooks
 
-The intended execution order is:
+Open the [collection and exploration notebook](notebooks/01_collection_exploration.ipynb) and select **Run > Run All Cells**. It reads `data/raw/SBAnational.csv`, documents data quality checks, and creates `data/processed/eda.parquet`. Run it before [the Q1 analysis notebook](notebooks/02_analysis_1.ipynb), which reads that Parquet file.
 
-| Order | Notebook | Purpose |
+| Question | Notebook | Output |
 | --- | --- | --- |
-| 1 | [`01_collection_exploration.ipynb`](notebooks/01_collection_exploration.ipynb) | Data collection, exploration, and preparation |
-| 2 | [`02_analysis.ipynb`](notebooks/02_analysis.ipynb) | Research question analysis and visualizations |
-| 3 | [`03_ml_question.ipynb`](notebooks/03_ml_question.ipynb) | Model training and evaluation |
-
-Once the notebooks are implemented, open each one in order and use **Run > Run All Cells** to execute its cells from top to bottom. Save the results before proceeding to the next notebook.
-
-**Current implementation status:** All three notebook files and `src/main.py` are empty placeholders. The steps above describe environment setup and the intended workflow; analysis and model execution will become available after these files are implemented. Empty notebook files must first be saved as valid Jupyter notebooks before they can be opened and executed.
+| Q5 | [Guarantee share by business type](notebooks/02_analysis_3.ipynb) | Loan counts, average shares and percentage-point differences by fiscal year and approved amount band |
+| Q6 | [Days to disbursement](notebooks/03_ml_question_3.ipynb) | Later-year model and baseline errors in days, with breakdowns by year, loan size, business type and industry |
 
 ### 5. End the Session
 
