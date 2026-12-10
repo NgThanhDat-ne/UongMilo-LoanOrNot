@@ -16,8 +16,8 @@
 |---|---|---|---|
 | Q1 | For loans disbursed in the same state, how does the charge-off rate differ between years of rising and falling unemployment after accounting for industry and loan term? | Vũ Duy Nhất | Non Machine Learning |
 | Q2 | At the time an SBA loan is approved, how accurately can a portfolio risk analyst estimate the gross principal that will be charged off within 36 months, and for which types of loans are the estimates least accurate? | Vũ Duy Nhất | Machine Learning |
-| Q3 | How does the difference in charge-off rates between franchise and independent loans compare for new versus existing businesses, and does this difference hold within approval periods, loan-size groups and industries? | Nguyễn Thành Đạt | Non Machine Learning |
-| Q4 | Does knowing how a franchise brand's earlier loans turned out help predict whether a new loan from that brand will be charged off, beyond the usual loan and borrower information? Which loans benefit the most? | Nguyễn Thành Đạt | Machine Learning |
+| Q3 | Among SBA loans approved in fiscal years 2001–2009, how does the franchise–independent charge-off rate gap differ between new and existing businesses, and how does it vary by approval period, approved amount and industry? | Nguyễn Thành Đạt | Non Machine Learning |
+| Q4 | Among approved SBA loans, how accurately can profile fields assumed to be available before approval predict the gross approved amount band in later approval years (below USD 50,000, USD 50,000 to 150,000 inclusive, or above USD 150,000)? | Nguyễn Thành Đạt | Machine Learning |
 | Q5 | Among loans approved in the same fiscal year and loan-size band, how does the SBA guarantee share differ between new and established businesses? | Trần Huỳnh Mạnh Đạt | Non Machine Learning |
 | Q6 | Using information available at SBA loan approval, how accurately can a lending operations team predict the number of days until recorded disbursement for loans approved in later years, and which loan groups have the largest prediction errors? | Trần Huỳnh Mạnh Đạt | Machine Learning |
 
@@ -29,8 +29,8 @@
 | Data exploration | Explore data quality and prepare the dataset for analysis. | Duy Nhất | Exploration notebook and cleaned dataset | Vadlidating |
 | Q1 analysis | Link loans to state unemployment data by disbursement year and compare charge-off rates between years of rising and falling unemployment within the same state, accounting for industry and loan term. | Duy Nhất | [`02_analysis_1.ipynb`](notebooks/02_analysis_1.ipynb) | To do |
 | Q2 modeling | Estimate gross principal charged off within 36 months of approval using approval-time information, compare against a simple baseline with a time-based split and sufficient follow-up, and examine prediction errors by loan group. | Duy Nhất | [`03_ml_question_1.ipynb`](notebooks/03_ml_question_1.ipynb) | To do |
-| Q3 analysis | Compare charge-off rates of franchise and independent loans for new and existing businesses, controlling for approval period, loan size and industry. | Thành Đạt | [`02_analysis_2.ipynb`](notebooks/02_analysis_2.ipynb) | To do |
-| Q4 modeling | Build and compare models that predict whether a franchise loan will be charged off, with and without the brand's past default record, using a time-based split. | Thành Đạt | [`03_ml_question_2.ipynb`](notebooks/03_ml_question_2.ipynb) | To do |
+| Q3 analysis | Estimate franchise–independent charge-off rate gaps by business status, standardize rates to a common mix of approval periods, amount bands and industries, and report bootstrap intervals and sensitivity checks. | Thành Đạt | [`02_analysis_2.ipynb`](notebooks/02_analysis_2.ipynb) | Done |
+| Q4 modeling | Classify the gross approved amount into three bands using seven profile fields assumed to be available before approval. Tune Random Forest and a decision tree on earlier years and compare them with a majority-class baseline on 2011–2014 approvals. | Thành Đạt | [`03_ml_question_2.ipynb`](notebooks/03_ml_question_2.ipynb) | Done |
 | Q5 analysis | Compare the SBA guarantee share (`SBA_Appv / GrAppv`) between new and established businesses within the same approval fiscal year and loan-size band, reporting group sizes and differences. | Mạnh Đạt | [`02_analysis_3.ipynb`](notebooks/02_analysis_3.ipynb) | To do |
 | Q6 modeling | Predict days from approval to recorded disbursement using approval-time information, compare against a simple baseline on later approval years, and examine prediction errors by loan group. | Mạnh Đạt | [`03_ml_question_3.ipynb`](notebooks/03_ml_question_3.ipynb) | To do |
 | Documentation and review | Summarize findings and review project deliverables. | Whole team | Completed README and final notebooks | To do |
@@ -50,9 +50,9 @@ The dataset accompanies Min Li, Amy Mickel, and Stanley Taylor's (2018) paper, [
 | Observation | One SBA-guaranteed loan |
 | Geographic scope | The 50 U.S. states and Washington, D.C., as described in the paper |
 | Time coverage | The paper describes historical data from 1987–2014; the local `ApprovalFY` column also contains earlier years and the nonstandard value `1976A`, which require investigation during cleaning |
-| Target variable | `MIS_Status`: `P I F` means paid in full; `CHGOFF` means charged off/defaulted |
-| Local target counts | 739,609 paid in full; 157,558 charged off; 1,997 missing outcomes |
-| Main analytical purpose | Explore factors associated with loan repayment and predict default risk |
+| Repayment field | `MIS_Status`: `P I F` means paid in full; `CHGOFF` means charged off/defaulted |
+| Local repayment counts | 739,609 paid in full, 157,558 charged off, and 1,997 missing outcomes |
+| Analytical scope | Study approved amounts, repayment outcomes, and disbursement timing |
 
 The columns describe several aspects of each loan:
 
@@ -65,7 +65,7 @@ The columns describe several aspects of each loan:
 | Financing amounts | `GrAppv` (bank-approved amount), `SBA_Appv` (SBA-guaranteed amount), `DisbursementGross` |
 | Repayment and default | `MIS_Status`, `ChgOffDate`, `ChgOffPrinGr`, `BalanceGross` |
 
-These are outcomes of loans already granted, rather than labels for accepted and rejected applications. Predictions therefore estimate repayment risk within the historical lending population. The paper also provides a separate 2,102-record **SBA Case** subset for California businesses in the real estate and rental and leasing sector; this project uses the full National SBA file.
+The records describe loans already granted. The project uses the full National SBA file. The paper also documents a separate 2,102-record **SBA Case** subset for California businesses in the real estate and rental and leasing sector.
 
 Before modeling, the data require checks for missing values, inconsistent category codes, currency formatting, and date interpretation. Paid-in-full loans substantially outnumber defaults, so evaluation should account for class imbalance. Predictors must also be available at the intended decision time: default dates and charged-off amounts would reveal the outcome and cause target leakage. Historical coverage and selection of previously granted loans limit how broadly results can be generalized.
 
@@ -88,9 +88,9 @@ For Q1 and Q2, we revisited that page on November 26, 2026. Kaggle's listing API
 
 Q2 will predict gross principal charged off within 36 months of approval across the eligible loan population. `ChgOffDate` and `ChgOffPrinGr` will be used to construct the target, not as predictors; loans without a charge-off in that window need sufficient observed follow-up before being assigned zero loss. Evaluation will compare against a simple baseline on later approval years and report errors in dollars, including errors by loan group. None of the eight inspected notebooks was found to combine this target, 36-month follow-up, approval-time predictors and temporal evaluation. Any preprocessing or modeling approach reused from these notebooks will be cited where used.
 
-**Relation to Q3.** About 20 of these notebooks use `FranchiseCode` and `NewExist`, mostly by turning franchise status into a 0/1 feature for a classifier or by plotting the default rate of each variable separately, for example [Complete EDA + Model](https://www.kaggle.com/code/farrasalyafi/complete-eda-model), [Loan Machine Learning project](https://www.kaggle.com/code/sondosamromahmod/loan-machine-learning-project) and [#001 LGBM Baseline Model](https://www.kaggle.com/code/acchiko/001-lgbm-baseline-model), which drops `FranchiseCode`. We did not find a notebook that studies how franchise status and business age interact, compares them within approval periods, loan-size groups or industries, or reports confidence intervals or statistical tests for this difference. Q3 focuses on these points. Any preprocessing idea reused from a public notebook will be cited where it is used.
+**Relation to Q3.** In the group's review, about 20 notebooks used `FranchiseCode` and `NewExist`, commonly as classification inputs or for separate comparisons of default rates. Q3 estimates the franchise–independent charge-off rate gap separately for new and existing businesses. It compares those gaps using a common mix of approval periods, approved amount bands and industries, and reports bootstrap confidence intervals. [Complete EDA + Model](https://www.kaggle.com/code/farrasalyafi/complete-eda-model) · [Loan Machine Learning project](https://www.kaggle.com/code/sondosamromahmod/loan-machine-learning-project)
 
-**Relation to Q4.** We did not find a notebook that builds a franchise brand's default history from earlier loans or target-encodes `FranchiseCode`. Most notebooks split the data randomly with `train_test_split`, and several report 97–99% accuracy, for example [SBA LOAN APPROVAL 99%accuracy](https://www.kaggle.com/code/vaishnavkrishnap/sba-loan-approval-99-accuracy) and [Log regression(97%) and Neural network model (99%)](https://www.kaggle.com/code/fabiorods/log-regression-97-and-neural-network-model-99). The closest work is [Dataset Exploration](https://www.kaggle.com/code/islandemiaj/dataset-exploration), which uses an out-of-time holdout, but on a different SBA dataset (with `FranchiseName`, loans from 2009 onward) and with the brand encoded as an ordinary category. Q4 differs in three ways: it computes each brand's history using only loans and charge-offs known before the approval date, it splits training and test data by time, and it excludes outcome columns and uses metrics suited to imbalanced classes.
+**Relation to Q4.** The group's review of *Train Model: How Much to Approve?* found that it predicts the guaranteed amount (`SBA_Appv`) for Oklahoma loans using Random Forest regression and a random split. Q4 predicts three bands of the gross amount approved by the bank (`GrAppv`) for eligible National SBA loans and tests on later approval years. It excludes `SBA_Appv` from the predictors because the guarantee is tied to the approved amount. The dataset lacks field-level timestamps, so availability of the seven profile fields at application review is an assumption. [Train Model: How Much to Approve?](https://www.kaggle.com/code/felixcor/train-model-how-much-to-approve)
 
 For Q5 and Q6, we inspected the relevant source cells of four public SBA notebooks on November 21, 2026, using Kaggle's public notebook API. This targeted review covers the examples below; it does not establish that no other notebook addresses these questions.
 
@@ -104,7 +104,8 @@ For Q5 and Q6, we inspected the relevant source cells of four public SBA noteboo
 | --- | --- | --- | --- | --- |
 | Q1 | TBD | Pending analysis | TBD: figure, table, or metric | [Analysis](notebooks/02_analysis.ipynb) |
 | Q2 | TBD | Pending analysis | TBD: figure, table, or metric | [Analysis](notebooks/02_analysis.ipynb) |
-| Q3 | TBD | Pending analysis | TBD: evaluation metrics and baseline comparison | [Machine learning](notebooks/03_ml_question.ipynb) |
+| Q3 | How did the franchise–independent charge-off rate gap differ between new and existing businesses for loans approved in FY 2001–2009? | The standardized franchise–independent gap was **+1.97 percentage points** for new businesses and **−6.74 points** for existing businesses. The gap was higher for new businesses in every approval period and amount band. The 95% interval for the difference between gaps was above zero in 7 of 15 reported industries. | The full sample included 490,279 loans. Across 66 strata with 351,634 loans, the standardized gap was **8.71 percentage points higher** for new businesses (95% bootstrap CI 6.85–10.57). In the 48-month check, the 95% interval for the standardized new-business gap included zero. | [Q3 analysis notebook](notebooks/02_analysis_2.ipynb) |
+| Q4 | How accurately can profile fields assumed to be available before approval predict the gross approved amount band in later years? | Random Forest had the highest accuracy (**54.07%**, macro-F1 0.5172). The decision tree had the highest macro-F1 (**0.5284**, accuracy 53.54%). The majority-class baseline achieved 30.80% accuracy and 0.1570 macro-F1. | Across 16,583 approvals in 2011–2014, Random Forest recall was 73.12% below USD 50,000, 27.62% in the middle band, and 57.75% above USD 150,000. | [Q4 modeling notebook](notebooks/03_ml_question_2.ipynb) |
 
 ## How to Run the Project
 
@@ -145,17 +146,12 @@ python -m ipykernel install --user --name p4ds-finalproject --display-name "Pyth
 
 ### 4. Run the Notebooks
 
-The intended execution order is:
+Start with [`01_collection_exploration.ipynb`](notebooks/01_collection_exploration.ipynb) for data exploration and preparation. The [Task Breakdown](#task-breakdown) links to the analysis or modeling notebook for each question.
 
-| Order | Notebook | Purpose |
-| --- | --- | --- |
-| 1 | [`01_collection_exploration.ipynb`](notebooks/01_collection_exploration.ipynb) | Data collection, exploration, and preparation |
-| 2 | [`02_analysis.ipynb`](notebooks/02_analysis.ipynb) | Research question analysis and visualizations |
-| 3 | [`03_ml_question.ipynb`](notebooks/03_ml_question.ipynb) | Model training and evaluation |
+Q3 and Q4 each read `data/raw/SBAnational.csv` directly. Open each notebook in JupyterLab and select **Run > Run All Cells**.
 
-Once the notebooks are implemented, open each one in order and use **Run > Run All Cells** to execute its cells from top to bottom. Save the results before proceeding to the next notebook.
-
-**Current implementation status:** All three notebook files and `src/main.py` are empty placeholders. The steps above describe environment setup and the intended workflow; analysis and model execution will become available after these files are implemented. Empty notebook files must first be saved as valid Jupyter notebooks before they can be opened and executed.
+- **Q3** builds the FY 2001–2009 analysis sample and exports it to `data/processed/a3_loans.csv`. [Q3 analysis notebook](notebooks/02_analysis_2.ipynb)
+- **Q4** exports the eligible loans from calendar years 1987–2014 to `data/processed/q4_loans.csv`. Each tuning fold fits on up to 120,000 earlier approvals and scores all loans in its validation years. The final models train on all eligible 1987–2010 approvals and are tested on 2011–2014 approvals. [Q4 modeling notebook](notebooks/03_ml_question_2.ipynb)
 
 ### 5. End the Session
 

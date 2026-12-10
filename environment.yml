@@ -24,6 +24,7 @@ dependencies:
 
   # Statistical tests, bootstrap intervals, and visualization
   - scipy==1.15.2
+  - statsmodels==0.15.0
   - matplotlib-base==3.10.9
   - seaborn==0.13.2
 
