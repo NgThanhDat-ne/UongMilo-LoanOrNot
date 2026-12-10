@@ -103,7 +103,7 @@ For Q5 and Q6, we inspected the relevant source cells of four public SBA noteboo
 | Question ID | Research Question | Key Findings | Related Notebook |
 | --- | --- | --- | --- | --- |
 | Q1 | How do charge-off rates differ between years of rising and falling unemployment within the same state after accounting for industry and loan term? | Normalized charge-off rates were 22.67% in rising-unemployment years and 25.53% in falling-unemployment years (difference −2.86 percentage points, 95% bootstrap CI −5.47 to −0.56 percentage points). | [Analysis](notebooks/02_analysis_1.ipynb) |
-| Q2 | How accurately can data available at SBA loan approval predict the gross principal charged off within 36 months, and which loan groups have the largest errors? | Histogram-Based Gradient Boosting achieved the lowest test RMSE of USD 28,106.56, a 0.34% improvement over the mean baseline. RMSE was highest for loans over USD 500,000, in Transportation and Warehousing, and for existing businesses. | [Machine learning](notebooks/03_ml_question_1.ipynb) |
+| Q2 | How accurately can data available at SBA loan approval predict the gross principal charged off within 36 months, and which loan groups have the largest errors? | Histogram-Based Gradient Boosting achieved the lowest test RMSE of USD 28,120.69, a 0.29% improvement over the mean baseline. RMSE was highest for loans over USD 500,000, in Transportation and Warehousing, and for existing businesses. | [Machine learning](notebooks/03_ml_question_1.ipynb) |
 | Q3 | TBD | Pending analysis | TBD: evaluation metrics and baseline comparison | [Machine learning](notebooks/03_ml_question.ipynb) |
 
 ## How to Run the Project
