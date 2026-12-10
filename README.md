@@ -26,9 +26,9 @@
 | Task | Description | Assignee | Deliverable | Status |
 | --- | --- | --- | --- | --- |
 | Data collection | Collect the dataset and document its source. | Whole Team | Raw dataset and source documentation | Done |
-| Data exploration | Explore data quality and prepare the dataset for analysis. | Duy Nhất | Exploration notebook and cleaned dataset | Vadlidating |
-| Q1 analysis | Link loans to state unemployment data by disbursement year and compare charge-off rates between years of rising and falling unemployment within the same state, accounting for industry and loan term. | Duy Nhất | [`02_analysis_1.ipynb`](notebooks/02_analysis_1.ipynb) | To do |
-| Q2 modeling | Estimate gross principal charged off within 36 months of approval using approval-time information, compare against a simple baseline with a time-based split and sufficient follow-up, and examine prediction errors by loan group. | Duy Nhất | [`03_ml_question_1.ipynb`](notebooks/03_ml_question_1.ipynb) | To do |
+| Data exploration | Explore data quality and prepare the dataset for analysis. | Duy Nhất | Exploration notebook and cleaned dataset | Done |
+| Q1 analysis | Link loans to state unemployment data by disbursement year and compare charge-off rates between years of rising and falling unemployment within the same state, accounting for industry and loan term. | Duy Nhất | [`02_analysis_1.ipynb`](notebooks/02_analysis_1.ipynb) | Done |
+| Q2 modeling | Estimate gross principal charged off within 36 months of approval using approval-time information, compare against a simple baseline with a time-based split and sufficient follow-up, and examine prediction errors by loan group. | Duy Nhất | [`03_ml_question_1.ipynb`](notebooks/03_ml_question_1.ipynb) | Done |
 | Q3 analysis | Compare charge-off rates of franchise and independent loans for new and existing businesses, controlling for approval period, loan size and industry. | Thành Đạt | [`02_analysis_2.ipynb`](notebooks/02_analysis_2.ipynb) | To do |
 | Q4 modeling | Build and compare models that predict whether a franchise loan will be charged off, with and without the brand's past default record, using a time-based split. | Thành Đạt | [`03_ml_question_2.ipynb`](notebooks/03_ml_question_2.ipynb) | To do |
 | Q5 analysis | Compare the SBA guarantee share (`SBA_Appv / GrAppv`) between new and established businesses within the same approval fiscal year and loan-size band, reporting group sizes and differences. | Mạnh Đạt | [`02_analysis_3.ipynb`](notebooks/02_analysis_3.ipynb) | Implemented and run |
@@ -100,64 +100,97 @@ For Q5 and Q6, we inspected the relevant source cells of four public SBA noteboo
 
 ## Question List and Key Findings
 
-| Question ID | Research Question | Key Findings | Supporting Evidence | Related Notebook |
+| Question ID | Research Question | Key Findings | Related Notebook |
 | --- | --- | --- | --- | --- |
-| Q1 | TBD | Pending analysis | TBD: figure, table, or metric | [Analysis](notebooks/02_analysis.ipynb) |
-| Q2 | TBD | Pending analysis | TBD: figure, table, or metric | [Analysis](notebooks/02_analysis.ipynb) |
+| Q1 | How do charge-off rates differ between years of rising and falling unemployment within the same state after accounting for industry and loan term? | Normalized charge-off rates were 22.67% in rising-unemployment years and 25.53% in falling-unemployment years (difference −2.86 percentage points, 95% bootstrap CI −5.47 to −0.56 percentage points). | [Analysis](notebooks/02_analysis_1.ipynb) |
+| Q2 | How accurately can data available at SBA loan approval predict the gross principal charged off within 36 months, and which loan groups have the largest errors? | Histogram-Based Gradient Boosting achieved the lowest test RMSE of USD 28,120.69, a 0.29% improvement over the mean baseline. RMSE was highest for loans over USD 500,000, in Transportation and Warehousing, and for existing businesses. | [Machine learning](notebooks/03_ml_question_1.ipynb) |
 | Q3 | TBD | Pending analysis | TBD: evaluation metrics and baseline comparison | [Machine learning](notebooks/03_ml_question.ipynb) |
 | Q5 | How does the SBA guarantee share differ by business type within fiscal year and loan size? | Weighted mean guarantee shares were 73.53% for new businesses and 69.87% for established businesses, a gap of +3.66 percentage points. New businesses had a higher mean in 126 of 197 comparable strata. | 897,959 loans in strata containing both types. Each stratum is weighted by its combined loan count. The analysis groups the 18 records labeled `1976A` with fiscal year 1976. | [Q5 analysis](notebooks/02_analysis_3.ipynb) |
 | Q6 | How accurately can approval-time information predict days to recorded disbursement? | On 32,670 eligible approvals in 2010–2014, linear regression had an MAE of 77.13 days. Predicting the training median of 61 days gave a lower MAE of 63.75 days. | By size, approvals above $1 million had the largest linear-model MAE (169.56 days, 1,851 loans). Among known two-digit industry prefixes with at least 100 loans, NAICS 62 had the largest MAE (87.79 days, 3,112 loans). | [Q6 evaluation](notebooks/03_ml_question_3.ipynb) |
 
 ## How to Run the Project
 
-### 1. Prepare the Environment
+### 1. Download the Datasets
 
-Install Miniconda or Anaconda and open a terminal with `conda` available (on WSL, use Anaconda Prompt). Navigate to the project root, which contains `environment.yml`:
+- Our dataset we use in this project is available at:
+  1. `SBAnational.csv`: It can be downloaded at [Kaggle dataset page](https://www.kaggle.com/datasets/mirbektoktogaraev/should-this-loan-be-approved-or-denied). After extracting zip file, you get a PDF file which is a paper decribing the dataset and **a CSV file** which is the dataset we use.
+  2. `staadata.xlsx`: It can be dowloaded directly at [BLS Local Area Unemployment Statistics data](https://www.bls.gov/lau/staadata.zip) or through [BLS Page](https://www.bls.gov/lau/rdscnp16.htm) (sequetially Statewide Data → Annual Average Series → ZIP for downloading). After extracting zip file, you get **an xlsx file** that the second dataset we use for Q1.
+  3. `eda.parquet`: It is the result after running the [Collection and Exploration notebook](notebook/01_collection_exploration.ipynb) or if you want to skip this stage, the file is available at [Google Drive](https://drive.google.com/file/d/1nI_7U69it4_UPpOeLwoJnEMLBdj9Uysd/view?usp=sharing).
 
-```powershell
-cd /mnt/c/UongMilo-LoanOrNot
+- These dataset file should be placed in the correct place in the codebase as below decription to be able to run the project.
+
+### 2. Repository Structure
+
+```text
+UongMilo-LoanOrNot/                        # Project root
+├── data/                                  # Raw and processed datasets
+│   ├── processed/                         
+│   │   └── eda.parquet                    # Prepared SBA loan data used by Q1 and Q2
+│   └── raw/                               
+│       ├── SBAnational.csv                # National SBA loan dataset
+│       └── staadata.xlsx                  # BLS annual state unemployment data used by Q1
+├── notebooks/                             
+│   ├── 01_collection_exploration.ipynb    # Initial SBA data exploration and quality checks
+│   ├── 01_collection_exploration_1.ipynb  # Further exploration and preparation of eda.parquet
+│   ├── 02_analysis_1.ipynb                # Q1 analysis of charge-offs and unemployment trends
+│   ├── 02_analysis_2.ipynb                # Q3 franchise charge-off analysis (placeholder)
+│   ├── 02_analysis_3.ipynb                # Q5 SBA guarantee share analysis (placeholder)
+│   ├── 03_ml_question_1.ipynb             # Q2 model for charge-off amounts within 36 months
+│   ├── 03_ml_question_2.ipynb             # Q4 model using franchise charge-off history (placeholder)
+│   └── 03_ml_question_3.ipynb             # Q6 model for time to disbursement (placeholder)
+├── src/                                   # Python helper modules imported by the notebooks
+├── .gitignore                             
+├── environment.yml                        # Conda environment and project dependencies
+├── LLM_USAGE.md                           # Record of LLM use in the project
+└── README.md                              # Project overview and run instructions
 ```
 
-If your copy is in a different location, adjust the path above. Create and activate the project's Conda environment:
+### 3. Prepare the Environment
 
-```powershell
+Install Miniconda or Anaconda and open a terminal with `conda` available. On Windows, you can use Anaconda Prompt. If you use WSL, run these commands in your WSL shell with Conda installed there.
+
+From the project root, where `environment.yml` is located, create and activate the environment.
+
+```
 conda env create -f environment.yml
 conda activate p4ds-finalproject
 ```
 
-The environment file specifies Python and the dependencies for data processing, visualization, and machine learning. Environment creation requires internet access to download the packages.
+If the environment already exists, update it with `conda env update -f environment.yml` from the project root, then activate it.
 
-### 2. Prepare the Dataset
+### 4. Prepare the Data Directories
 
-Ensure `SBAnational.csv` is located at `data/raw/SBAnational.csv`. If it is missing, download and extract it from the [Kaggle dataset page](https://www.kaggle.com/datasets/mirbektoktogaraev/should-this-loan-be-approved-or-denied), then place the CSV in `data/raw/`.
+Create `data/raw/` and `data/processed/` under the project root if they are missing. Place the SBA CSV at `data/raw/SBAnational.csv` and the Q1 workbook at `data/raw/staadata.xlsx`.
 
-### 3. Launch JupyterLab
+### 5. Launch Jupyter Notebook
 
-With the environment activated, run this command from the project root:
+With `p4ds-finalproject` active, run this command from the project root.
 
-```powershell
-jupyter lab
+```
+jupyter notebook
 ```
 
-Open the local URL printed in the terminal if JupyterLab does not open automatically in your browser. Select the Python kernel belonging to `p4ds-finalproject`. If it is unavailable, register it from the activated environment and refresh JupyterLab:
+If the browser does not open automatically, open the local URL printed in the terminal. [Jupyter Notebook documentation](https://jupyter-notebook.readthedocs.io/en/stable/notebook.html#starting-the-notebook-server)
 
-```powershell
-python -m ipykernel install --user --name p4ds-finalproject --display-name "Python (p4ds-finalproject)"
-```
 
-### 4. Run the Notebooks
+### 6. Run the Notebooks
 
-Open the [collection and exploration notebook](notebooks/01_collection_exploration.ipynb) and select **Run > Run All Cells**. It reads `data/raw/SBAnational.csv`, documents data quality checks, and creates `data/processed/eda.parquet`. Run it before [the Q1 analysis notebook](notebooks/02_analysis_1.ipynb), which reads that Parquet file.
+Open each notebook and choose **Run All Cells**. Run the exploration notebook first to generate `data/processed/eda.parquet`. Once that file is available, you can run Q1 and Q2 independently.
 
-| Question | Notebook | Output |
+| Step | Notebook | Purpose |
 | --- | --- | --- |
+| 1 | [`01_collection_exploration_1.ipynb`](notebooks/01_collection_exploration_1.ipynb) | Prepare the SBA data and write `eda.parquet` |
+| 2 | [`02_analysis_1.ipynb`](notebooks/02_analysis_1.ipynb) | Run the Q1 analysis using `eda.parquet` and `staadata.xlsx` |
+| 2 | [`03_ml_question_1.ipynb`](notebooks/03_ml_question_1.ipynb) | Train and evaluate the Q2 models using `eda.parquet` |
+
+For the initial data overview, see [`01_collection_exploration.ipynb`](notebooks/01_collection_exploration.ipynb). The Q3–Q6 notebooks are currently placeholders.
 | Q5 | [Guarantee share by business type](notebooks/02_analysis_3.ipynb) | Loan counts, average shares and percentage-point differences by fiscal year and approved amount band |
 | Q6 | [Days to disbursement](notebooks/03_ml_question_3.ipynb) | Later-year model and baseline errors in days, with breakdowns by year, loan size, business type and industry |
 
-### 5. End the Session
+### 7. End the Session
 
-Stop the JupyterLab server with `Ctrl+C` in the terminal and confirm shutdown if prompted. Then deactivate the environment:
+Stop the Jupyter Notebook server with `Ctrl+C` in the terminal and confirm shutdown if prompted. Then deactivate the environment.
 
-```powershell
+```
 conda deactivate
 ```
