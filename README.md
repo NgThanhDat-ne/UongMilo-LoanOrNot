@@ -6,22 +6,24 @@
 
 ## Table of Contents
 
-1. [Group Members](#group-members)
-2. [Question Ownership](#question-ownership)
-3. [Task Breakdown](#task-breakdown)
-4. [Dataset Description](#dataset-description)
-   - [Dataset Overview](#dataset-overview)
-   - [Source and License](#source-and-license)
-   - [Related Public Notebooks](#related-public-notebooks)
-5. [Question List and Key Findings](#question-list-and-key-findings)
-6. [How to Run the Project](#how-to-run-the-project)
-   1. [Download the Datasets](#1-download-the-datasets)
-   2. [Repository Structure](#2-repository-structure)
-   3. [Prepare the Environment](#3-prepare-the-environment)
-   4. [Prepare the Data Directories](#4-prepare-the-data-directories)
-   5. [Launch Jupyter Notebook](#5-launch-jupyter-notebook)
-   6. [Run the Notebooks](#6-run-the-notebooks)
-   7. [End the Session](#7-end-the-session)
+- [Final Project](#final-project)
+  - [Table of Contents](#table-of-contents)
+  - [Group Members](#group-members)
+  - [Question Ownership](#question-ownership)
+  - [Task Breakdown](#task-breakdown)
+  - [Dataset Description](#dataset-description)
+    - [Dataset Overview](#dataset-overview)
+    - [Source and License](#source-and-license)
+    - [Related Public Notebooks](#related-public-notebooks)
+  - [Question List and Key Findings](#question-list-and-key-findings)
+  - [How to Run the Project](#how-to-run-the-project)
+    - [1. Download the Datasets](#1-download-the-datasets)
+    - [2. Repository Structure](#2-repository-structure)
+    - [3. Prepare the Environment](#3-prepare-the-environment)
+    - [4. Prepare the Data Directories](#4-prepare-the-data-directories)
+    - [5. Launch Jupyter Notebook](#5-launch-jupyter-notebook)
+    - [6. Run the Notebooks](#6-run-the-notebooks)
+    - [7. End the Session](#7-end-the-session)
 
 ## Group Members
 
@@ -121,12 +123,12 @@ For Q5 and Q6, we inspected the relevant source cells of four public SBA noteboo
 
 | Question ID | Research Question | Key Findings | Related Notebook |
 | --- | --- | --- | --- |
-| Q1 | How do charge-off rates differ between years of rising and falling unemployment within the same state after accounting for industry and loan term? | Normalized charge-off rates were 22.67% in rising-unemployment years and 25.53% in falling-unemployment years (difference −2.86 percentage points, 95% bootstrap CI −5.47 to −0.56 percentage points). | [Analysis 1](notebooks/02_analysis_1.ipynb) |
+| Q1 | How do charge-off rates differ between years of rising and falling unemployment within the same state after accounting for industry and loan term? | Standardized charge-off rates were 22.67% in rising-unemployment years and 25.53% in falling-unemployment years (difference −2.86 percentage points, 95% bootstrap CI −5.47 to −0.56 percentage points). | [Analysis 1](notebooks/02_analysis_1.ipynb) |
 | Q2 | How accurately can data available at SBA loan approval predict the gross principal charged off within 36 months, and which loan groups have the largest errors? | Histogram-Based Gradient Boosting achieved the lowest test RMSE of USD 28,120.69, a 0.29% improvement over the mean baseline. RMSE was highest for loans over USD 500,000, in Transportation and Warehousing, and for existing businesses. | [Machine learning 1](notebooks/03_ml_question_1.ipynb) |
 | Q3 | How did the franchise–independent charge-off rate gap differ between new and existing businesses for loans approved in FY 2001–2009? | The standardized franchise–independent gap was **+1.97 percentage points** for new businesses and **−6.74 points** for existing businesses. The gap was higher for new businesses in every approval period and amount band. The 95% interval for the difference between gaps was above zero in 7 of 15 reported industries.<br>The full sample included 490,279 loans. Across 66 strata with 351,634 loans, the standardized gap was **8.71 percentage points higher** for new businesses (95% bootstrap CI 6.85–10.57). In the 48-month check, the 95% interval for the standardized new-business gap included zero. | [Analysis 2](notebooks/02_analysis_2.ipynb) |
 | Q4 | How accurately can profile fields assumed to be available before approval predict the gross approved amount band in later years? | Random Forest had the highest accuracy (**54.07%**, macro-F1 0.5172). The decision tree had the highest macro-F1 (**0.5284**, accuracy 53.54%). The majority-class baseline achieved 30.80% accuracy and 0.1570 macro-F1.<br>Across 16,583 approvals in 2011–2014, Random Forest recall was 73.12% below USD 50,000, 27.62% in the middle band, and 57.75% above USD 150,000. | [Machine Learning 2](notebooks/03_ml_question_2.ipynb) |
 | Q5 | How does the SBA guarantee share differ by business type within fiscal year and loan size? | Weighted mean guarantee shares were 73.53% for new businesses and 69.87% for established businesses, a gap of +3.66 percentage points. New businesses had a higher mean in 126 of 197 comparable strata.<br>897,959 loans in strata containing both types. Each stratum is weighted by its combined loan count. The analysis groups the 18 records labeled `1976A` with fiscal year 1976. | [Analysis 3](notebooks/02_analysis_3.ipynb) |
-| Q6 | How accurately can approval-time information predict days to recorded disbursement? | On 32,670 eligible approvals in 2010–2014, linear regression had an MAE of 77.13 days. Predicting the training median of 61 days gave a lower MAE of 63.75 days.<br>By size, approvals above $1 million had the largest linear-model MAE (169.56 days, 1,851 loans). Among known two-digit industry prefixes with at least 100 loans, NAICS 62 had the largest MAE (87.79 days, 3,112 loans). | [Machine Learning 3](notebooks/03_ml_question_3.ipynb) |
+| Q6 | How accurately can approval-time information predict days to recorded disbursement? | On 32,670 eligible approvals in 2010–2014, gradient boosting achieved an MAE of **45.59 days**, 4.98 days lower than the reference baseline (**50.57 days**), which predicts the 36-day median from the last five training years.<br>Loans above USD 1 million had the highest MAE by loan size (**54.18 days**, 1,851 loans). Among known two-digit industry groups with at least 100 holdout loans, NAICS 49 had the highest MAE (**55.04 days**, 108 loans). | [Machine Learning 3](notebooks/03_ml_question_3.ipynb) |
 
 ## How to Run the Project
 
